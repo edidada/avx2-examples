@@ -1,8 +1,8 @@
-name: build
+name: build edidada/master
 
 on:
   push:
-    branches: [master]
+    branches: [edidada/master]
   pull_request:
   workflow_dispatch:
 
@@ -13,7 +13,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Toolchain info
         run: |
@@ -31,10 +31,3 @@ jobs:
           ./bin/01-hello
           echo "== 04-dot-product =="
           ./bin/04-dot-product
-
-      - name: Upload binaries
-        uses: actions/upload-artifact@v4
-        with:
-          name: avx2-examples-bin
-          path: bin/
-          if-no-files-found: error
