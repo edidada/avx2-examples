@@ -1,0 +1,40 @@
+name: build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain info
+        run: |
+          g++ --version | head -n1
+          grep -o -m1 -w avx2 /proc/cpuinfo || echo "WARNING: avx2 not reported by this runner"
+
+      - name: Build
+        run: |
+          mkdir -p bin
+          make all
+
+      - name: Run
+        run: |
+          echo "== 01-hello =="
+          ./bin/01-hello
+          echo "== 04-dot-product =="
+          ./bin/04-dot-product
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: avx2-examples-bin
+          path: bin/
+          if-no-files-found: error
