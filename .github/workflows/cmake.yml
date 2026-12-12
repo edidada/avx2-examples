@@ -1,0 +1,31 @@
+name: cmake edidada/cmake
+
+on:
+  push:
+    branches: [edidada/cmake]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cmake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Toolchain info
+        run: |
+          cmake --version | head -n1
+          gcc --version | head -n1
+          grep -o -m1 -w avx2 /proc/cpuinfo || echo "WARNING: avx2 not reported by this runner"
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure -V
